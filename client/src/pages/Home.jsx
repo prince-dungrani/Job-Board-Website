@@ -1,12 +1,30 @@
 import { Link } from 'react-router-dom';
 import { Search, MapPin, Briefcase } from 'lucide-react';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import axios from 'axios';
 
 const Home = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [location, setLocation] = useState('');
+  const [featuredJobs, setFeaturedJobs] = useState([]);
+  const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    const fetchFeaturedJobs = async () => {
+      try {
+        const res = await axios.get('http://localhost:5000/api/jobs');
+        // Get the latest 3 jobs
+        setFeaturedJobs(res.data.slice(0, 3));
+      } catch (error) {
+        console.error('Failed to fetch jobs');
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchFeaturedJobs();
+  }, []);
 
   const handleSearch = (e) => {
     e.preventDefault();
@@ -69,28 +87,33 @@ const Home = () => {
             <p className="text-gray-600 dark:text-gray-400">Discover hand-picked jobs from top companies.</p>
           </div>
 
-          {/* Placeholder for featured jobs - in a real app, fetch from API */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {[1, 2, 3].map((i) => (
-              <div key={i} className="bg-white dark:bg-gray-800 rounded-xl shadow-sm hover:shadow-md transition-shadow p-6 border border-gray-100 dark:border-gray-700">
-                <div className="flex items-start justify-between mb-4">
-                  <div className="bg-primary-100 dark:bg-gray-700 p-3 rounded-lg">
-                    <Briefcase className="text-primary-600 dark:text-primary-400" size={24} />
+          {loading ? (
+             <div className="flex justify-center"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600"></div></div>
+          ) : featuredJobs.length === 0 ? (
+            <div className="text-center text-gray-500 dark:text-gray-400">No jobs posted yet.</div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+              {featuredJobs.map((job) => (
+                <div key={job._id} className="bg-white dark:bg-gray-800 rounded-xl shadow-sm hover:shadow-md transition-shadow p-6 border border-gray-100 dark:border-gray-700">
+                  <div className="flex items-start justify-between mb-4">
+                    <div className="bg-primary-100 dark:bg-gray-700 p-3 rounded-lg">
+                      <Briefcase className="text-primary-600 dark:text-primary-400" size={24} />
+                    </div>
+                    <span className="bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400 text-xs font-semibold px-2.5 py-0.5 rounded">{job.employmentType}</span>
                   </div>
-                  <span className="bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400 text-xs font-semibold px-2.5 py-0.5 rounded">Full Time</span>
+                  <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">{job.title}</h3>
+                  <p className="text-gray-500 dark:text-gray-400 mb-4">{job.company}</p>
+                  <div className="flex items-center text-sm text-gray-500 dark:text-gray-400 mb-6">
+                    <MapPin size={16} className="mr-1" />
+                    {job.location}
+                  </div>
+                  <Link to={`/jobs/${job._id}`} className="block w-full text-center bg-gray-50 hover:bg-primary-50 dark:bg-gray-700 dark:hover:bg-gray-600 text-primary-600 dark:text-primary-400 font-semibold py-2 px-4 rounded transition-colors">
+                    View Details
+                  </Link>
                 </div>
-                <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">Senior Frontend Developer</h3>
-                <p className="text-gray-500 dark:text-gray-400 mb-4">TechCorp Inc.</p>
-                <div className="flex items-center text-sm text-gray-500 dark:text-gray-400 mb-6">
-                  <MapPin size={16} className="mr-1" />
-                  San Francisco, CA
-                </div>
-                <Link to="/jobs" className="block w-full text-center bg-gray-50 hover:bg-primary-50 dark:bg-gray-700 dark:hover:bg-gray-600 text-primary-600 dark:text-primary-400 font-semibold py-2 px-4 rounded transition-colors">
-                  View Details
-                </Link>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
           
           <div className="text-center mt-12">
             <Link to="/jobs" className="inline-flex items-center text-primary-600 dark:text-primary-400 font-semibold hover:underline">
