@@ -1,0 +1,28 @@
+{
+  "name": "job-board-website",
+  "version": "1.0.0",
+  "description": "Job Board Website with React and Node",
+  "main": "index.js",
+  "scripts": {
+    "start": "node server/server.js",
+    "server": "nodemon server/server.js",
+    "client": "npm run dev --prefix client",
+    "dev": "concurrently \"npm run server\" \"npm run client\"",
+    "build": "npm run build --prefix client"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/prince-dungrani/Job-Board-Website.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/prince-dungrani/Job-Board-Website/issues"
+  },
+  "homepage": "https://github.com/prince-dungrani/Job-Board-Website#readme"
+}
